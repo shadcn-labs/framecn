@@ -31,7 +31,7 @@ Without a registry alias, use the full URL:
 npx shadcn@latest add https://framecn.dev/r/caption-highlight.json
 ```
 
-Components install into `components/framecn/` and depend on `@editframe/react`. Browse the [component gallery](/components) for previews and installation details.
+Components install into `components/framecn/`. Free components use Editframe; Pro components offer Editframe, Remotion, and HyperFrames. Browse the [component gallery](/components) for previews and installation details.
 
 ## framecn Pro
 
@@ -66,3 +66,25 @@ npx shadcn@latest add @framecn/node-reveal
 ```
 
 Free components ignore the key, so this one entry covers both. Regenerating a key immediately invalidates the previous one. Requests fail with 401 for a missing or invalid key and 403 without an active Pro plan.
+
+### Choose a Pro runtime
+
+Every Pro component includes all three runtime variants. Select **Runtime** in the component's Installation section; the choice is remembered across Pro components and page reloads. Editframe is selected initially. Gallery previews remain Editframe previews regardless of the install target.
+
+```bash
+# Editframe (default)
+npx shadcn@latest add @framecn/node-reveal
+
+# Remotion
+npx shadcn@latest add @framecn/node-reveal-remotion
+
+# HyperFrames
+npx shadcn@latest add @framecn/node-reveal-hyperframes
+```
+
+The CLI installs the component's shared source, required packages, and the selected runtime adapter. WebGL components also receive the matching canvas adapter. All variants use the same API key and Pro plan.
+
+Runtime variants install their adapters at the same paths under `components/framecn/lib/`. Choose one runtime per installed component tree; installing another variant into that tree replaces its runtime adapter. Free captions remain Editframe-only.
+
+The **Manual** tab follows the selected runtime and includes shared dependency sources, file paths, and package installation instructions.
+

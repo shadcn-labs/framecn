@@ -1,6 +1,7 @@
 import { verifyApiKey } from "@/lib/api-keys";
 import { hasProAccess } from "@/lib/billing";
 import { CATALOG } from "@/lib/catalog";
+import { parseRuntimeItemName } from "@/lib/component-runtime";
 import { PRO_API_KEY_ENV } from "@/lib/pro-install";
 import { getProRegistryItem, ProRegistryError } from "@/lib/pro-registry";
 
@@ -43,9 +44,10 @@ export const GET = async (
   const id = name.endsWith(".json")
     ? name.slice(0, -".json".length)
     : undefined;
+  const componentId = id ? parseRuntimeItemName(id).id : undefined;
   const isComponent =
-    id !== undefined &&
-    CATALOG.some((component) => component.id === id && component.pro);
+    componentId !== undefined &&
+    CATALOG.some((component) => component.id === componentId && component.pro);
   try {
     const item = id ? await getProRegistryItem(id) : undefined;
     // Besides catalog components, serve the shared libraries they depend on.

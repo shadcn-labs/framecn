@@ -1,5 +1,6 @@
 import { getProAccess, getSession } from "@/lib/auth";
 import { CATALOG } from "@/lib/catalog";
+import { parseRuntimeItemName } from "@/lib/component-runtime";
 import { getProComponentSource, ProRegistryError } from "@/lib/pro-registry";
 import { readFileFromRoot } from "@/lib/read-file";
 import registry from "@/registry.json";
@@ -11,9 +12,10 @@ export const GET = async (
   { params }: { params: Promise<{ name: string }> }
 ) => {
   const { name } = await params;
-  const item = CATALOG.find((component) => component.id === name);
+  const { id, runtime: componentRuntime } = parseRuntimeItemName(name);
+  const item = CATALOG.find((component) => component.id === id);
   const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
-  if (!item) {
+  if (!item || (!item.pro && componentRuntime !== "editframe")) {
     return Response.json(
       { error: "Component not found." },
       { headers, status: 404 }
@@ -34,7 +36,7 @@ export const GET = async (
       );
     }
     try {
-      const source = await getProComponentSource(item.id);
+      const source = await getProComponentSource(name);
       return new Response(source, {
         headers: {
           ...headers,

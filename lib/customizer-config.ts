@@ -1,3 +1,6 @@
+/** Per-mode defaults used by the shared Pro component sources. */
+export type ThemedColor = { dark: string; light: string };
+
 export type BackdropFill =
   | { type: "color"; value: string }
   | { type: "gradient"; value: string }
@@ -13,7 +16,7 @@ export type ControlType =
       step: number;
       label: string;
     }
-  | { type: "color"; default: string; label: string }
+  | { type: "color"; default: string | ThemedColor; label: string }
   | { type: "select"; default: string; options: string[]; label: string }
   | { type: "boolean"; default: boolean; label: string };
 

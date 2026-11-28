@@ -28,7 +28,7 @@ export const ComponentDetailPage = async ({ name }: { name: string }) => {
         canAccess={canAccess}
         offers={offers}
         source={
-          canAccess ? (
+          canAccess && !item.pro ? (
             <Suspense
               fallback={
                 <p className="text-muted-foreground rounded-lg border p-4 text-xs">

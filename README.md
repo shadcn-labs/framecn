@@ -33,6 +33,55 @@
 - 🎬 **Multi-layer composition** — Stack videos, images, text, and effects
 - 🤖 **AI-ready** — Perfect for generating videos programmatically
 
+The sidebar shows only the active section's flat, headed list: documentation
+pages on Docs routes and alphabetical component names on Components routes.
+Rows use text-only hover and active states, without category rows, Pro badges,
+or nested guide lines.
+The desktop sidebar is 12rem wide, with an icon-only search beside the sidebar
+toggle. Settings sit at the bottom left, with social links on the right. The main
+footer shows the copyright year followed by a linked Shadcn Labs credit.
+
+## Pro runtime choices
+
+All Pro components support **Editframe** (the default), **Remotion**, and
+**HyperFrames** as built-in runtime choices. Choose a runtime in the component
+panel to view its source and install command. The component source is shared:
+only the runtime adapter installed alongside it changes.
+
+For example, these install the same Pro component for each runtime:
+
+```sh
+npx shadcn@latest add @framecn-pro/bar-chart
+npx shadcn@latest add @framecn-pro/bar-chart-remotion
+npx shadcn@latest add @framecn-pro/bar-chart-hyperframes
+```
+
+The `-remotion` and `-hyperframes` suffixes apply to every Pro component;
+unsuffixed names install the Editframe version. Pro authentication and access
+requirements apply to all three. Gallery and component previews intentionally
+continue to use Editframe, regardless of the selected install runtime.
+
+### Syncing Pro components locally
+
+Pro sync requires access to the private `shadcn-labs/framecn-pro` repository's
+`main` branch, including its shared component sources, all three
+`registry/runtimes/` trees, and generated runtime-specific registry items.
+Keep these artifacts available together when updating the upstream branch;
+the runtime variants use the same shared component source, not separate bases.
+
+Set `FRAMECN_PRO_GITHUB_TOKEN` in `.env.local`, then run
+`node scripts/sync-pro.mjs` (also run automatically by development and production
+build scripts). Each authenticated sync refreshes metadata for every upstream
+Pro component, the preview index, shared sources, and full adapter trees in
+`registry/pro/runtimes/{editframe,remotion,hyperframes}/` (including
+`runtime.tsx` and `canvas.tsx`). No separate
+`--catalog` step is needed for new components to appear. Shared frame helpers
+reuse the public preview's context so the gallery keeps a single clock.
+
+Everything under `registry/pro/` is gitignored and must never be committed.
+Only public catalog metadata is generated in `lib/pro-catalog.ts`. Without a
+token, sync writes an empty preview index and Pro cards remain locked.
+
 ## Sponsors
 
 <!-- sponsors:start -->
