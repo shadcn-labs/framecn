@@ -7,12 +7,13 @@ import { FOOTER_COLUMNS } from "@/constants/nav";
 import { SITE, UTM_PARAMS } from "@/constants/site";
 import { addQueryParams } from "@/lib/url";
 
+const COPYRIGHT_YEAR = new Date().getFullYear();
+
 const linkClass =
   "text-muted-foreground hover:text-foreground text-sm transition-colors";
 
 export const SiteFooter = () => (
-  // No bottom padding: the last row is h-12 like the sidebar footer, and both sit 0.5rem above the viewport edge,
-  // so at the end of the page "Created by" lines up with the sidebar's copyright row.
+  // Match the sidebar's compact controls row at the end of the page.
   <footer className="bg-sidebar px-4 pt-14 md:px-6">
     <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
       <div className="max-w-xs">
@@ -78,7 +79,7 @@ export const SiteFooter = () => (
         </Button>
       </p>
       <p>
-        A{" "}
+        © {COPYRIGHT_YEAR}{" "}
         <Button
           nativeButton={false}
           variant="link"
@@ -93,8 +94,7 @@ export const SiteFooter = () => (
           }
         >
           Shadcn Labs
-        </Button>{" "}
-        project
+        </Button>
       </p>
     </div>
   </footer>

@@ -36,6 +36,7 @@ import {
 } from "@/components/icons";
 import { ProBadge } from "@/components/pro-badge";
 import { ProUnlockDialog } from "@/components/pro-unlock-dialog";
+import { RuntimeSource } from "@/components/runtime-source";
 import { Step, Steps } from "@/components/steps";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +67,7 @@ import {
 } from "@/components/ui/tooltip";
 import { VideoPreview } from "@/components/video-preview";
 import { SITE } from "@/constants/site";
+import { useComponentRuntime } from "@/hooks/use-component-runtime";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { useCustomizer } from "@/hooks/use-customizer";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -73,6 +75,7 @@ import { usePreviewId } from "@/hooks/use-preview-id";
 import { CATALOG, CATEGORY_LABELS, catalogItemHref } from "@/lib/catalog";
 import type { CatalogItem } from "@/lib/catalog";
 import { componentPrompt } from "@/lib/component-prompt";
+import { COMPONENT_RUNTIMES, runtimeItemName } from "@/lib/component-runtime";
 import { resolveComposition } from "@/lib/customizer-config";
 import type { ComponentConfig, Composition } from "@/lib/customizer-config";
 import type { PlanOffers } from "@/lib/plans";
@@ -398,62 +401,122 @@ const Installation = ({
   canAccess: boolean;
   source: React.ReactNode;
   onUnlock: () => void;
-}) => (
-  <section className="mt-10">
-    <h2 className="font-heading text-lg font-medium tracking-tight">
-      Installation
-    </h2>
-    <Tabs defaultValue="command" className="mt-4 gap-4">
-      <TabsList>
-        <TabsTrigger value="command">Command</TabsTrigger>
-        <TabsTrigger value="manual">Manual</TabsTrigger>
-      </TabsList>
-      <TabsContent value="command" className="space-y-3 text-xs leading-5">
-        {item.pro && canAccess && (
-          <>
-            <ApiKeyField />
-            <p className="text-muted-foreground">
-              Add <code className="font-mono">{PRO_API_KEY_ENV}</code> to your{" "}
-              <code className="font-mono">.env</code>, then add your key to the
-              registry in <code className="font-mono">components.json</code>:
-            </p>
-            <Frame>
-              <FrameHeader>
-                components.json
-                <CopyButton
-                  value={proRegistryConfig(SITE.URL)}
-                  tooltip="Copy registry config"
-                  className="static ml-auto size-7 bg-transparent"
-                />
-              </FrameHeader>
-              <FrameContent>
-                <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-5">
-                  {proRegistryConfig(SITE.URL)}
-                </pre>
-              </FrameContent>
-            </Frame>
-          </>
-        )}
-        <CodeBlockCommand {...installCommands(`${SITE.REGISTRY}/${item.id}`)} />
-      </TabsContent>
-      <TabsContent value="manual" className="[&_h3.font-heading]:text-base">
-        <Steps compact className="mt-6">
-          <Step>Install the following dependency:</Step>
+}) => {
+  const [preferredRuntime, setRuntime] = useComponentRuntime();
+  const runtime = item.pro ? preferredRuntime : "editframe";
+  const installName = runtimeItemName(item.id, runtime);
+  const dependency = runtime === "remotion" ? "remotion" : "@editframe/react";
+  return (
+    <section className="mt-10">
+      <h2 className="font-heading text-lg font-medium tracking-tight">
+        Installation
+      </h2>
+      {item.pro && (
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor={`runtime-${item.id}`} className="text-sm">
+              Runtime
+            </label>
+            <select
+              id={`runtime-${item.id}`}
+              className="bg-background rounded-md border px-3 py-1.5 text-sm"
+              value={runtime}
+              onChange={(event) => {
+                const selected = COMPONENT_RUNTIMES.find(
+                  (entry) => entry.id === event.target.value
+                );
+                if (selected) setRuntime(selected.id);
+              }}
+            >
+              {COMPONENT_RUNTIMES.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="text-muted-foreground text-xs">
+            All three runtimes are included. Your choice is remembered. Gallery
+            previews use Editframe.
+          </p>
+        </div>
+      )}
+      <Tabs defaultValue="command" className="mt-4 gap-4">
+        <TabsList>
+          <TabsTrigger value="command">Command</TabsTrigger>
+          <TabsTrigger value="manual">Manual</TabsTrigger>
+        </TabsList>
+        <TabsContent value="command" className="space-y-3 text-xs leading-5">
+          {item.pro && canAccess && (
+            <>
+              <ApiKeyField />
+              <p className="text-muted-foreground">
+                Add <code className="font-mono">{PRO_API_KEY_ENV}</code> to your{" "}
+                <code className="font-mono">.env</code>, then add your key to
+                the registry in{" "}
+                <code className="font-mono">components.json</code>:
+              </p>
+              <Frame>
+                <FrameHeader>
+                  components.json
+                  <CopyButton
+                    value={proRegistryConfig(SITE.URL)}
+                    tooltip="Copy registry config"
+                    className="static ml-auto size-7 bg-transparent"
+                  />
+                </FrameHeader>
+                <FrameContent>
+                  <pre className="overflow-x-auto p-3 font-mono text-[11px] leading-5">
+                    {proRegistryConfig(SITE.URL)}
+                  </pre>
+                </FrameContent>
+              </Frame>
+            </>
+          )}
           <CodeBlockCommand
-            className="mt-6"
-            __bun__="bun add @editframe/react"
-            __npm__="npm install @editframe/react"
-            __pnpm__="pnpm add @editframe/react"
-            __yarn__="yarn add @editframe/react"
+            {...installCommands(`${SITE.REGISTRY}/${installName}`)}
           />
-          <Step>Copy and paste the following code into your project.</Step>
-          {canAccess ? source : <LockedCode onUnlock={onUnlock} />}
-          <Step>Update the import paths to match your project setup.</Step>
-        </Steps>
-      </TabsContent>
-    </Tabs>
-  </section>
-);
+        </TabsContent>
+        <TabsContent value="manual" className="[&_h3.font-heading]:text-base">
+          <Steps compact className="mt-6">
+            {!item.pro && (
+              <>
+                <Step>Install the following dependency:</Step>
+                <CodeBlockCommand
+                  className="mt-6"
+                  __bun__={`bun add ${dependency}`}
+                  __npm__={`npm install ${dependency}`}
+                  __pnpm__={`pnpm add ${dependency}`}
+                  __yarn__={`yarn add ${dependency}`}
+                />
+              </>
+            )}
+            <Step>
+              Copy the component and its shared libraries into your project.
+            </Step>
+            {item.pro && (
+              <p className="text-muted-foreground mt-3 text-xs">
+                The CLI installs all packages, shared libraries and the selected
+                runtime adapter automatically. Manual source lists required
+                packages and separates files by their install paths.
+              </p>
+            )}
+            {canAccess ? (
+              item.pro ? (
+                <RuntimeSource name={installName} />
+              ) : (
+                source
+              )
+            ) : (
+              <LockedCode onUnlock={onUnlock} />
+            )}
+            <Step>Update the import paths to match your project setup.</Step>
+          </Steps>
+        </TabsContent>
+      </Tabs>
+    </section>
+  );
+};
 
 interface NavTooltipPayload {
   label: string;

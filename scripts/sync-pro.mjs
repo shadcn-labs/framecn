@@ -4,8 +4,8 @@
  * repository into the gitignored `registry/pro/` so the gallery and detail
  * panels can render live Pro previews. Pro source is never committed here.
  *
- *   node scripts/sync-pro.mjs              sync sources + generate registry/pro/__index__.tsx
- *   node scripts/sync-pro.mjs --catalog    also regenerate the committed lib/pro-catalog.ts
+ *   node scripts/sync-pro.mjs              sync sources, runtime adapters, catalog + preview index
+ *   node scripts/sync-pro.mjs --catalog    same sync, but require authenticated catalog refresh
  *   node scripts/sync-pro.mjs --if-missing only write the stub index when nothing is synced yet
  *   node scripts/sync-pro.mjs --no-env-file  ignore .env.local (FRAMECN_PRO_SKIP_ENV_FILE=1 works too)
  *
@@ -20,6 +20,8 @@ import { gunzipSync } from "node:zlib";
 const REPO = "shadcn-labs/framecn-pro";
 const BRANCH = "main";
 const SOURCE_PREFIX = "registry/bases/editframe/";
+const RUNTIME_PREFIX = "registry/runtimes/";
+const RUNTIMES = ["editframe", "remotion", "hyperframes"];
 const PUBLIC_ALIAS = "@/registry/bases/editframe/";
 const PRO_ALIAS = "@/registry/pro/";
 
@@ -42,13 +44,17 @@ const writeCatalog = args.has("--catalog");
 const CATEGORY_BY_GROUP = {
   "3d-sphere": "globes",
   carousels: "carousels",
+  captions: "captions",
   charts: "charts",
   collage: "collages",
   components: "compositions",
   creative: "compositions",
   "full-composition": "compositions",
+  "generative-ui": "compositions",
+  mockups: "compositions",
   "scroll-animations": "scroll-animations",
   text: "text",
+  webgl: "compositions",
 };
 
 const log = (message) => console.log(`[sync-pro] ${message}`);
@@ -61,6 +67,33 @@ const STUB_INDEX = `${HEADER("Pro sources not synced")}import type { RegistryEnt
 const registry: Record<string, RegistryEntry> = {};
 
 export default registry;
+`;
+
+// The gallery intentionally previews Editframe, using the clock provided by
+// this repo's FrameProvider rather than creating a second runtime context.
+const PREVIEW_RUNTIME = `${HEADER("Editframe preview runtime")}"use client";
+
+import { useCurrentFrame, useVideoConfig } from "${PUBLIC_ALIAS}lib/frame";
+
+export { RUNTIME, VideoImg, VideoRoot } from "../runtimes/editframe/runtime";
+export type {
+  VideoImgProps,
+  VideoMetadata,
+  VideoRootProps,
+} from "../runtimes/editframe/runtime";
+
+export const useVideoTime = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return { ref: undefined, timeMs: (frame / fps) * 1000 };
+};
+
+export type VideoTime = ReturnType<typeof useVideoTime>;
+`;
+
+const PREVIEW_CANVAS = `${HEADER("Editframe preview canvas")}"use client";
+
+export * from "../runtimes/editframe/canvas";
 `;
 
 const writeStub = async () => {
@@ -145,21 +178,39 @@ const publicLibModules = async () =>
 const toProSource = (content) => content.replaceAll(PUBLIC_ALIAS, PRO_ALIAS);
 
 const extract = async (files) => {
+  for (const runtime of RUNTIMES) {
+    for (const moduleName of ["runtime.tsx", "canvas.tsx"]) {
+      if (!files.has(`${RUNTIME_PREFIX}${runtime}/${moduleName}`)) {
+        throw new Error(
+          `${REPO}@${BRANCH} has no ${runtime}/${moduleName} adapter`
+        );
+      }
+    }
+  }
   const shared = await publicLibModules();
   await rm(proDir, { force: true, recursive: true });
   // Each completed write advances the count before the next entry can start.
   let extraction = Promise.resolve(0);
   for (const [path, body] of files) {
-    if (!path.startsWith(SOURCE_PREFIX)) {
+    const runtime = RUNTIMES.find((name) =>
+      path.startsWith(`${RUNTIME_PREFIX}${name}/`)
+    );
+    if (!(path.startsWith(SOURCE_PREFIX) || runtime)) {
       continue;
     }
     extraction = extraction.then(async (count) => {
-      const relativePath = path.slice(SOURCE_PREFIX.length);
+      const relativePath = runtime
+        ? `runtimes/${path.slice(RUNTIME_PREFIX.length)}`
+        : path.slice(SOURCE_PREFIX.length);
       const target = nodePath.join(proDir, ...relativePath.split("/"));
       await mkdir(nodePath.dirname(target), { recursive: true });
       const moduleName = relativePath.replace(/^lib\//u, "");
       let content = body;
-      if (relativePath.startsWith("lib/") && shared.has(moduleName)) {
+      if (relativePath === "lib/runtime.tsx") {
+        content = Buffer.from(PREVIEW_RUNTIME);
+      } else if (relativePath === "lib/canvas.tsx") {
+        content = Buffer.from(PREVIEW_CANVAS);
+      } else if (relativePath.startsWith("lib/") && shared.has(moduleName)) {
         // Re-export this repo's copy so Pro components read the same
         // FrameContext the preview's FrameProvider sets.
         const publicContent = await readFile(
@@ -201,28 +252,17 @@ const parseProIndex = (source) => {
   return entries;
 };
 
-const loadProCatalog = async () => {
-  if (!existsSync(catalogFile)) {
-    return [];
-  }
-  const { createJiti } = await import("jiti");
-  const jiti = createJiti(import.meta.url);
-  const { PRO_CATALOG } = await jiti.import(catalogFile);
-  return PRO_CATALOG;
-};
-
 /** Free catalog ids (Pro ids that collide are skipped) and the category order. */
-const loadCatalog = async (proCatalog) => {
+const loadCatalog = async () => {
   const { createJiti } = await import("jiti");
   const jiti = createJiti(import.meta.url, { alias: { "@": root } });
   const { CATALOG, COMPONENT_CATEGORIES } = await jiti.import(
     nodePath.join(root, "lib", "catalog.ts")
   );
-  const synced = new Set(proCatalog.map((item) => item.id));
   return {
     categories: COMPONENT_CATEGORIES,
     freeIds: new Set(
-      CATALOG.filter((item) => !synced.has(item.id)).map((item) => item.id)
+      CATALOG.filter((item) => !item.pro).map((item) => item.id)
     ),
   };
 };
@@ -235,7 +275,7 @@ const groupOf = (item) =>
   item.files[0].path.slice(SOURCE_PREFIX.length).split("/")[0];
 
 const generateCatalog = async (manifest) => {
-  const { categories, freeIds } = await loadCatalog(await loadProCatalog());
+  const { categories, freeIds } = await loadCatalog();
   const skipped = [];
   const items = [];
   for (const item of componentItems(manifest)) {
@@ -243,7 +283,11 @@ const generateCatalog = async (manifest) => {
       skipped.push(item.name);
       continue;
     }
-    const category = CATEGORY_BY_GROUP[groupOf(item)];
+    const group = groupOf(item);
+    const category =
+      group === "components" && item.name.startsWith("caption-")
+        ? "captions"
+        : CATEGORY_BY_GROUP[group];
     if (!category) {
       throw new Error(
         `No catalog category for ${item.name} (${groupOf(item)})`
@@ -274,7 +318,7 @@ const generateCatalog = async (manifest) => {
     .join("\n");
   await writeFile(
     catalogFile,
-    `// Generated by \`node scripts/sync-pro.mjs --catalog\` from framecn-pro's registry.json.
+    `// Generated by \`node scripts/sync-pro.mjs\` from framecn-pro's registry.json.
 // Metadata only: Pro sources are synced into the gitignored registry/pro/.
 import type { CatalogItem } from "@/lib/catalog";
 
@@ -393,9 +437,7 @@ const main = async () => {
   const manifest = JSON.parse(manifestFile.toString("utf-8"));
 
   const count = await extract(files);
-  const proCatalog = writeCatalog
-    ? await generateCatalog(manifest)
-    : await loadProCatalog();
+  const proCatalog = await generateCatalog(manifest);
   const entries = await generateIndex(
     manifest,
     proIndexFile.toString("utf-8"),

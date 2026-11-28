@@ -41,8 +41,15 @@ export const buildParsers = (
     urlKeys[key] = `${name}-${key}`;
 
     switch (ctrl.type) {
-      case "text":
       case "color": {
+        parsers[key] = (
+          typeof ctrl.default === "object"
+            ? parseAsString
+            : parseAsString.withDefault(ctrl.default)
+        ) as GenericParserBuilder<unknown>;
+        break;
+      }
+      case "text": {
         parsers[key] = parseAsString.withDefault(
           ctrl.default
         ) as GenericParserBuilder<unknown>;

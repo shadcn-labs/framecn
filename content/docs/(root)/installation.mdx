@@ -5,7 +5,7 @@ description: "Install free and Pro framecn components with the shadcn CLI."
 
 ## Prerequisites
 
-A React project with [Editframe](https://editframe.com/) set up. Components use `@editframe/react`.
+A React project with [Editframe](https://editframe.com/) set up for free components and default Pro installs. Pro components also support Remotion compositions and HyperFrames HTML compositions through their runtime adapters; see [Choose a Pro runtime](/docs/registry#choose-a-pro-runtime).
 
 ## Install a free component
 
@@ -36,3 +36,5 @@ Files are copied to `components/framecn/<name>.tsx`. You own the code and can cu
 ## framecn Pro
 
 Components marked Pro, such as [Node Reveal](/components/compositions/node-reveal), have public previews, but source access requires signing in with an active Pro Annual, Lifetime, or Team plan. They install from the same `@framecn` registry, `npx shadcn@latest add @framecn/<name>` (for example `@framecn/node-reveal`), once your API key is attached to it as described in [Registry](/docs/registry#framecn-pro).
+
+In a Pro component's Installation section, choose Editframe, Remotion, or HyperFrames. The selected runtime is remembered; the install command and manual source update together. Remotion names end in `-remotion`, HyperFrames names end in `-hyperframes`, and unsuffixed names use Editframe.

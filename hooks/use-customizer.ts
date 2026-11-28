@@ -32,11 +32,24 @@ export const useCustomizer = (
     [config.controls]
   );
 
-  const [values, setValues] = useQueryStates(parsers, {
+  const [queryValues, setValues] = useQueryStates(parsers, {
     clearOnDefault: true,
     shallow: true,
     urlKeys,
   });
+
+  // Nullable themed-color parsers preserve both mode defaults until the user
+  // explicitly chooses a color; only explicit overrides enter the URL.
+  const values = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(defaults).map(([key, value]) => [
+          key,
+          queryValues[key] ?? value,
+        ])
+      ),
+    [defaults, queryValues]
+  );
 
   const isDefault = useMemo(
     () => Object.entries(defaults).every(([k, v]) => values[k] === v),

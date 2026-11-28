@@ -3,36 +3,55 @@ import { z } from "zod";
 
 import { SITE } from "@/constants/site";
 
-const manifestSchema = z.object({
-  items: z.array(
-    z.object({
-      dependencies: z.array(z.string()).optional(),
-      description: z.string().optional(),
-      files: z
-        .array(
-          z.object({
-            path: z
-              .string()
-              .refine(
-                (path) =>
-                  path.startsWith("registry/") &&
-                  path
-                    .split("/")
-                    .every(
-                      (part) => part !== "" && part !== "." && part !== ".."
-                    )
-              ),
-            target: z.string().optional(),
-            type: z.string().default("registry:component"),
-          })
+const UPSTREAM_REF = "main";
+const UPSTREAM_NAMESPACE = "@framecn-pro/";
+const itemNameSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+const itemTypeSchema = z.enum(["registry:component", "registry:lib"]);
+const relativePathSchema = z
+  .string()
+  .refine((path) =>
+    path
+      .split("/")
+      .every((part) => part !== "." && part !== ".." && /^[\w.-]+$/u.test(part))
+  );
+const registryItemSchema = z.object({
+  $schema: z.literal("https://ui.shadcn.com/schema/registry-item.json"),
+  name: itemNameSchema,
+  type: itemTypeSchema,
+  title: z.string().optional(),
+  description: z.string().optional(),
+  dependencies: z.array(z.string()).optional(),
+  registryDependencies: z
+    .array(
+      z
+        .string()
+        .refine(
+          (dependency) =>
+            !dependency.startsWith(UPSTREAM_NAMESPACE) ||
+            itemNameSchema.safeParse(
+              dependency.slice(UPSTREAM_NAMESPACE.length)
+            ).success
         )
-        .min(1),
-      name: z.string(),
-      registryDependencies: z.array(z.string()).optional(),
-      title: z.string().optional(),
-      type: z.string().default("registry:component"),
-    })
-  ),
+    )
+    .optional(),
+  files: z
+    .array(
+      z.object({
+        path: relativePathSchema.refine(
+          (path) =>
+            path.startsWith("registry/bases/editframe/") ||
+            path.startsWith("registry/runtimes/editframe/") ||
+            path.startsWith("registry/runtimes/remotion/") ||
+            path.startsWith("registry/runtimes/hyperframes/")
+        ),
+        target: relativePathSchema
+          .refine((path) => path.startsWith("components/framecn/"))
+          .optional(),
+        type: itemTypeSchema,
+        content: z.string(),
+      })
+    )
+    .min(1),
 });
 
 export class ProRegistryError extends Error {
@@ -59,15 +78,19 @@ export interface ProRegistryItem {
 export const getProRegistryItem = async (
   name: string
 ): Promise<ProRegistryItem> => {
+  if (!itemNameSchema.safeParse(name).success) {
+    throw new ProRegistryError("Component not found.", 404);
+  }
   const token = process.env.FRAMECN_PRO_GITHUB_TOKEN;
   if (!token) {
     throw new ProRegistryError("Pro source is not configured.", 503);
   }
 
-  const readPrivateFile = async (path: string) => {
-    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  try {
+    // Built items include the framework-specific dependency graph and embedded
+    // source. Never resolve caller-controlled paths in the private repository.
     const response = await fetch(
-      `https://api.github.com/repos/shadcn-labs/framecn-pro/contents/${encodedPath}?ref=main`,
+      `https://api.github.com/repos/shadcn-labs/framecn-pro/contents/public/r/${encodeURIComponent(name)}.json?ref=${encodeURIComponent(UPSTREAM_REF)}`,
       {
         cache: "no-store",
         headers: {
@@ -79,37 +102,26 @@ export const getProRegistryItem = async (
       }
     );
     if (!response.ok) {
+      throw new ProRegistryError(
+        response.status === 404
+          ? "Component source is unavailable."
+          : "Pro source is temporarily unavailable.",
+        response.status === 404 ? 404 : 502
+      );
+    }
+    const item = registryItemSchema.parse(await response.json());
+    if (item.name !== name) {
       throw new ProRegistryError("Pro source is temporarily unavailable.", 502);
     }
-    return response.text();
-  };
-
-  try {
-    const manifest = manifestSchema.parse(
-      JSON.parse(await readPrivateFile("registry.json"))
-    );
-    const item = manifest.items.find((entry) => entry.name === name);
-    if (!item) {
-      throw new ProRegistryError("Component source is unavailable.", 404);
-    }
-    const files = await Promise.all(
-      item.files.map(async (file) => ({
-        ...file,
-        content: await readPrivateFile(file.path),
-      }))
-    );
-    // Shared Pro libraries (text-lib, chart-lib, …) live in this registry too;
-    // bare names would resolve against the shadcn/ui registry.
-    const registryDependencies = item.registryDependencies?.map((dependency) =>
-      manifest.items.some((entry) => entry.name === dependency)
-        ? `${SITE.REGISTRY}/${dependency}`
-        : dependency
-    );
+    // Only private-registry references change namespace. External registries
+    // and shadcn/ui's bare dependency names retain their upstream meaning.
     return {
-      $schema: "https://ui.shadcn.com/schema/registry-item.json",
       ...item,
-      files,
-      registryDependencies,
+      registryDependencies: item.registryDependencies?.map((dependency) =>
+        dependency.startsWith(UPSTREAM_NAMESPACE)
+          ? `${SITE.REGISTRY}/${dependency.slice(UPSTREAM_NAMESPACE.length)}`
+          : dependency
+      ),
     };
   } catch (error) {
     if (error instanceof ProRegistryError) {
@@ -120,9 +132,44 @@ export const getProRegistryItem = async (
 };
 
 export const getProComponentSource = async (name: string): Promise<string> => {
-  const { files } = await getProRegistryItem(name);
-  const [onlyFile] = files;
-  return files.length === 1 && onlyFile
-    ? onlyFile.content
-    : files.map((file) => `// ${file.path}\n${file.content}`).join("\n\n");
+  const visited = new Set<string>();
+  const files = new Map<string, ProRegistryItem["files"][number]>();
+  const packages = new Set<string>();
+  const externalRegistryItems = new Set<string>();
+  const collect = async (itemName: string) => {
+    if (visited.has(itemName)) {
+      return;
+    }
+    visited.add(itemName);
+    const item = await getProRegistryItem(itemName);
+    for (const dependency of item.dependencies ?? []) {
+      packages.add(dependency);
+    }
+    for (const file of item.files) {
+      if (!files.has(file.path)) {
+        files.set(file.path, file);
+      }
+    }
+    for (const dependency of item.registryDependencies ?? []) {
+      if (dependency.startsWith(`${SITE.REGISTRY}/`)) {
+        await collect(dependency.slice(SITE.REGISTRY.length + 1));
+      } else {
+        externalRegistryItems.add(dependency);
+      }
+    }
+  };
+  await collect(name);
+  const sourceFiles = [...files.values()];
+  const setup = [
+    packages.size ? `// npm install ${[...packages].join(" ")}` : "",
+    externalRegistryItems.size
+      ? `// npx shadcn@latest add ${[...externalRegistryItems].join(" ")}`
+      : "",
+  ].filter(Boolean);
+  return [
+    ...setup,
+    ...sourceFiles.map(
+      (file) => `// ${file.target ?? file.path}\n${file.content}`
+    ),
+  ].join("\n\n");
 };
