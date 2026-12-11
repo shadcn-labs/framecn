@@ -90,8 +90,8 @@ export const SubscribePrompt = () => {
   return (
     <AnimatePresence>
       {open ? (
-        <motion.div
-          role="dialog"
+        <motion.dialog
+          open
           aria-labelledby="subscribe-prompt-title"
           aria-describedby="subscribe-prompt-description"
           initial={
@@ -157,16 +157,13 @@ export const SubscribePrompt = () => {
           </Button>
 
           {status === "success" ? (
-            <div
-              role="status"
-              className="bg-muted/60 flex flex-col gap-1 rounded-lg p-3"
-            >
+            <output className="bg-muted/60 flex flex-col gap-1 rounded-lg p-3">
               <p className="flex items-center gap-1.5 text-sm font-medium">
                 <CheckIcon aria-hidden="true" className="text-primary size-4" />
                 Check your inbox
               </p>
               <p className="text-muted-foreground text-sm">{message}</p>
-            </div>
+            </output>
           ) : (
             <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
               <input
@@ -262,7 +259,7 @@ export const SubscribePrompt = () => {
               </a>
             </Button>
           </div>
-        </motion.div>
+        </motion.dialog>
       ) : null}
     </AnimatePresence>
   );
