@@ -24,6 +24,7 @@ const eventSchema = z.object({
     "component_customized",
     "customizer_reset",
     "customized_link_shared",
+    "subscribe_weekly",
   ]),
   properties: z
     .record(

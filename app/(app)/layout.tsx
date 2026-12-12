@@ -3,6 +3,7 @@ import { AppTopbar } from "@/components/app-topbar";
 import { CommandMenu } from "@/components/command-menu";
 import { NavItemGithub } from "@/components/nav-item-github";
 import { SiteFooter } from "@/components/site-footer";
+import { SubscribePrompt } from "@/components/subscribe-prompt";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { WebMcpTools } from "@/components/web-mcp-tools";
 import { APP_NAV } from "@/constants/nav";
@@ -33,6 +34,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => (
       </div>
       <SiteFooter />
     </SidebarInset>
+    <SubscribePrompt />
   </SidebarProvider>
 );
 export default AppLayout;

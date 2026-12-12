@@ -18,6 +18,8 @@ export const LINK = {
   SHADCN_LABS: "https://shadcn-labs.com",
   SHADCN_LABS_GITHUB: "https://github.com/shadcn-labs",
   SHADCN_MCP_DOCS: "https://ui.shadcn.com/docs/mcp",
+  SHADCN_WEEKLY: "https://shadcnweekly.com",
+  SHADCN_WEEKLY_LATEST_ISSUE: "https://www.shadcnweekly.com/issue/latest",
   SPONSOR: `https://github.com/sponsors/${GITHUB.org}`,
   X: "https://x.com/alaymanguy",
   X_SHADCN_LABS: "https://x.com/shadcnlabs",
