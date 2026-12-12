@@ -274,15 +274,15 @@ export const SubscribePrompt = () => {
       </div>
 
       {status === "success" ? (
-        <div className="flex flex-col items-center gap-4 py-2 text-center">
-          <span className="grid size-10 place-items-center rounded-full bg-[#0082fb]/10 text-[#0082fb]">
+        <>
+          <span className="grid size-13 place-items-center self-center rounded-full bg-[#0082fb]/10 text-[#0082fb]">
             <CheckIcon
               aria-hidden="true"
-              className="size-5"
+              className="size-6"
               strokeWidth={2.5}
             />
           </span>
-          <output className="flex flex-col gap-1">
+          <output className="flex flex-col gap-1 text-center">
             <h2
               ref={focusOnMount}
               id="subscribe-prompt-title"
@@ -312,7 +312,7 @@ export const SubscribePrompt = () => {
               </a>
             }
           />
-        </div>
+        </>
       ) : (
         <>
           <div className="flex flex-col gap-1">
