@@ -32,9 +32,7 @@ export const SnapcnRedirect = () => {
         <meta httpEquiv="refresh" content={`${DELAY_SECONDS};url=${SNAPCN_URL}`} />
       </noscript>
       <p role="timer">
-        {cancelled
-          ? "You’re staying on this page."
-          : `Taking you to snapcn.dev in ${secondsLeft}s`}
+        {cancelled ? "You’re staying on this page." : `Taking you to snapcn.dev in ${secondsLeft}s`}
       </p>
       <div className="actions">
         {cancelled ? null : (
