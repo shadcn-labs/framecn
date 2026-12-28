@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
 
+import "goeist/sans.css";
+import "goeist/mono.css";
+import "goeist/serif.css";
 import "./globals.css";
-
-const font = Geist({ subsets: ["latin"] });
 
 const title = "framecn is shutting down";
 const description =
@@ -22,13 +22,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { color: "#f5f4ef", media: "(prefers-color-scheme: light)" },
-    { color: "#171612", media: "(prefers-color-scheme: dark)" },
+    { color: "#1c1a12", media: "(prefers-color-scheme: dark)" },
   ],
 };
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
   <html lang="en">
-    <body className={font.className}>{children}</body>
+    <body>{children}</body>
   </html>
 );
 
