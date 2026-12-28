@@ -1,0 +1,128 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f5f4ef, #171612);
+  --foreground: light-dark(#111111, #f5f4ef);
+  --card: light-dark(#fcfcfa, #1f1e1a);
+  --muted: light-dark(#64635d, #a6a49b);
+  --border: light-dark(#e2e1db, #302f29);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: clamp(3rem, 10vh, 6rem) 1.5rem 8rem;
+}
+
+main > * + * {
+  margin-top: 1.25rem;
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 1.25rem;
+}
+
+h1 {
+  margin-top: 3rem;
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h2 {
+  margin-top: 2.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li + li {
+  margin-top: 0.5rem;
+}
+
+li::marker,
+.muted {
+  color: var(--muted);
+}
+
+code {
+  font-size: 0.875em;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.redirect {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  font-size: 0.875rem;
+}
+
+.redirect p {
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions > * {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.actions > .primary {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}

@@ -1,97 +1,19 @@
-<p align="center">
-  <img src="./.github/assets/gh.png" alt="framecn banner" />
-</p>
+# framecn is shutting down
 
-<h1 align="center">framecn</h1>
+Hi, I'm Aniket, founder of Shadcn Labs.
 
-<p align="center">
-  Free, open-source video components for React. Customize them, make them yours, and install with <a href="https://ui.shadcn.com/">shadcn/ui</a>.<br/>
-  Built on <a href="https://editframe.com">Editframe</a>. Want more? Explore additional components with <a href="https://framecn.dev/pricing">framecn Pro</a>, available separately.
-</p>
+I launched framecn in May 2026 as a set of video components for React, built on Editframe. I'm now sunsetting it, for two reasons. Far more of you use snapcn, our other video library. And today's AI models can already write basic video components on their own, so I don't want to keep shipping those as a library.
 
-<p align="center">
-  <a href="https://github.com/shadcn-labs/framecn"><img src="https://www.shieldcn.dev/github/stars/shadcn-labs/framecn.svg?variant=secondary&size=xs&theme=zinc" alt="GitHub Stars" /></a>
-  <a href="https://github.com/shadcn-labs/framecn/actions"><img src="https://www.shieldcn.dev/github/ci/shadcn-labs/framecn.svg?variant=secondary&size=xs&theme=zinc" alt="CI" /></a>
-  <a href="https://discord.com/invite/N6G36KhYK4"><img src="https://www.shieldcn.dev/discord/online-members/N6G36KhYK4.svg?variant=secondary&size=xs&theme=zinc" alt="Discord Members" /></a>
-  <a href="https://x.com/shadcnlabs"><img src="https://www.shieldcn.dev/x/follow/shadcnlabs.svg?variant=branded&size=xs&theme=zinc" alt="X Follow" /></a>
-</p>
+[snapcn](https://snapcn.dev) is now the official video creation library from Shadcn Labs. It's built on Remotion, and it's [where our video work continues](https://github.com/shadcn-labs/snapcn). If you need a video player instead, that's [vidcn](https://github.com/shadcn-labs/vidcn).
 
-<p align="center">
-  <a href="https://framecn.dev/docs">Get Started</a> ·
-  <a href="https://framecn.dev/docs/installation">Installation</a> ·
-  <a href="https://framecn.dev/components">Components</a> ·
-  <a href="https://framecn.dev/pricing">Pricing</a>
-</p>
+## What this means for you
 
-## Features
+- Components you've already installed are source files in your project. They stay yours.
+- framecn won't get any more updates, and `shadcn add @framecn/…` no longer works.
+- The free components are still in the [final version](https://github.com/shadcn-labs/framecn/tree/final) of this repository.
+- framecn Pro is no longer sold. If you bought it, email [hello@shadcn-labs.com](mailto:hello@shadcn-labs.com).
 
-- 🎬 **Editframe integration** — Build video compositions with HTML, React, and CSS
-- 📹 **Cloud rendering** — Export to MP4 via Editframe's render infrastructure
-- 📦 **shadcn/ui compatible** — Uses the same registry format and CLI
-- 🧩 **Composable** — Build complex videos with simple, declarative components
-- ⏱️ **Timeline control** — Precise timing and sequencing of video elements
-- 🎬 **Multi-layer composition** — Stack videos, images, text, and effects
-- 🤖 **AI-ready** — Perfect for generating videos programmatically
+Thank you to everyone who starred, contributed to, or built something with framecn.
 
-## Sponsors
-
-<!-- sponsors:start -->
-<!-- Keep tier order and placed logos in sync with lib/sponsors.ts. -->
-<table>
-  <tbody>
-    <tr>
-      <td colspan="3"><strong>Diamond Sponsors</strong></td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://framecn.dev/sponsor#plans">Your logo here</a></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td colspan="3"><strong>Gold Sponsors</strong></td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://framecn.dev/sponsor#plans">Your logo here</a></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td colspan="3"><strong>Silver Sponsors</strong></td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://framecn.dev/sponsor#plans">Your logo here</a></td>
-      <td></td>
-      <td></td>
-    </tr>
-  </tbody>
-</table>
-<!-- sponsors:end -->
-
-> Found framecn useful? [Become a sponsor](https://framecn.dev/sponsor#plans) to support maintenance and get your logo here and on the site, with placement based on your tier.
-
-## Community
-
-The framecn community lives on [GitHub](https://github.com/shadcn-labs/framecn), where you can ask questions, share ideas, and show what you've built.
-
-## Contributing
-
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get the repo running locally and land a change, and use [issues](https://github.com/shadcn-labs/framecn/issues) and [discussions](https://github.com/shadcn-labs/framecn/discussions) to collaborate. By participating, you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md).
-
-## Security
-
-Please do not open public issues for security vulnerabilities. Follow [SECURITY.md](./SECURITY.md) and report them privately through GitHub Security Advisories.
-
-## License
-
-- [MIT](LICENSE) for all original code.
-- Free captions in `registry/bases/editframe/components/` are adapted from [HyperFrames](https://github.com/heygen-com/hyperframes) — Apache-2.0, © 2026 HeyGen, Inc. Each file keeps an attribution header.
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=shadcn-labs%2Fframecn&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=shadcn-labs/framecn&type=date&theme=dark&legend=top-left&sealed_token=Y57mSprjn7uT0MjlKlSNyToEuYvZHvGxID6vUI9K_VxHA5vfhAINmbTs6nc_cVFLlt0P6GwGz8OJkwYLgsVqmPh2wBoP7wr2lLtQTaRXwdnm6n5eTclAfnbNtdNBGPmtOM1d0p_Dwp9sLRUxK489V0p-zb3lALJLEqde2MhcXciEPUsY8J-VKi28VfFq" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=shadcn-labs/framecn&type=date&legend=top-left&sealed_token=Y57mSprjn7uT0MjlKlSNyToEuYvZHvGxID6vUI9K_VxHA5vfhAINmbTs6nc_cVFLlt0P6GwGz8OJkwYLgsVqmPh2wBoP7wr2lLtQTaRXwdnm6n5eTclAfnbNtdNBGPmtOM1d0p_Dwp9sLRUxK489V0p-zb3lALJLEqde2MhcXciEPUsY8J-VKi28VfFq" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=shadcn-labs/framecn&type=date&legend=top-left&sealed_token=Y57mSprjn7uT0MjlKlSNyToEuYvZHvGxID6vUI9K_VxHA5vfhAINmbTs6nc_cVFLlt0P6GwGz8OJkwYLgsVqmPh2wBoP7wr2lLtQTaRXwdnm6n5eTclAfnbNtdNBGPmtOM1d0p_Dwp9sLRUxK489V0p-zb3lALJLEqde2MhcXciEPUsY8J-VKi28VfFq" />
- </picture>
-</a>
+[Aniket Pawar](https://aniketpawar.com)<br/>
+Founder, Shadcn Labs
