@@ -1,57 +1,34 @@
-import type { Metadata } from "next";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
 
-import { Analytics } from "@/components/analytics";
-import { HapticEffects } from "@/components/haptic-effects";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import { SoundEffects } from "@/components/ui/sound";
-import { META_THEME_COLORS } from "@/constants/site";
-import { fontVariables } from "@/lib/fonts";
-import { cn } from "@/lib/utils";
-import { JsonLdScripts } from "@/seo/json-ld";
+import "./globals.css";
 
-import "@/styles/globals.css";
-import { baseMetadata } from "@/seo/metadata";
+const font = Geist({ subsets: ["latin"] });
 
-export const metadata: Metadata = baseMetadata;
+const title = "framecn is shutting down";
+const description =
+  "framecn has been sunset. snapcn is now the official video creation library from Shadcn Labs.";
 
-const RootLayout = ({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) => (
-  <html lang="en" suppressHydrationWarning>
-    <head>
-      <JsonLdScripts />
-      <script>
-        {`
-          try {
-            if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-              document.querySelector('meta[name="theme-color"]').setAttribute('content', '${META_THEME_COLORS.dark}')
-            }
-          } catch {}
-        `}
-      </script>
-      <meta name="theme-color" content={META_THEME_COLORS.light} />
-    </head>
-    <body
-      className={cn(
-        "text-foreground group/body overscroll-none font-sans antialiased [--footer-height:--spacing(14)] [--header-height:--spacing(12)] xl:[--footer-height:--spacing(24)]",
-        fontVariables
-      )}
-    >
-      <NuqsAdapter>
-        <SoundEffects>
-          <HapticEffects />
-          <ThemeProvider>
-            {children}
-            <Toaster position="top-center" />
-            <Analytics />
-          </ThemeProvider>
-        </SoundEffects>
-      </NuqsAdapter>
-    </body>
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  description,
+  icons: { apple: "/apple-touch-icon.png", icon: "/favicon.svg" },
+  metadataBase: new URL("https://www.framecn.dev"),
+  openGraph: { description, siteName: "framecn", title, url: "/" },
+  title,
+  twitter: { card: "summary", site: "@shadcnlabs" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { color: "#f5f4ef", media: "(prefers-color-scheme: light)" },
+    { color: "#171612", media: "(prefers-color-scheme: dark)" },
+  ],
+};
+
+const RootLayout = ({ children }: { children: React.ReactNode }) => (
+  <html lang="en">
+    <body className={font.className}>{children}</body>
   </html>
 );
 
