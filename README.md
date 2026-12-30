@@ -11,7 +11,6 @@ I launched framecn in May 2026 as a set of video components for React, built on 
 - Components you've already installed are source files in your project. They stay yours.
 - framecn won't get any more updates, and `shadcn add @framecn/…` no longer works.
 - The free components are still in the [final version](https://github.com/shadcn-labs/framecn/tree/final) of this repository.
-- framecn Pro is no longer sold. If you bought it, email [hello@shadcn-labs.com](mailto:hello@shadcn-labs.com).
 
 Thank you to everyone who starred, contributed to, or built something with framecn.
 

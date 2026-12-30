@@ -62,10 +62,6 @@ const Page = () => (
             The free components are still in the{" "}
             <a href="https://github.com/shadcn-labs/framecn/tree/final">final version on GitHub</a>.
           </li>
-          <li>
-            framecn Pro is no longer sold. If you bought it, email{" "}
-            <a href="mailto:hello@shadcn-labs.com">hello@shadcn-labs.com</a>.
-          </li>
         </ul>
       </section>
 
